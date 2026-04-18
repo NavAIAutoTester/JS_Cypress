@@ -1,0 +1,77 @@
+{
+  "baseUrl": "https://opensource-demo.orangehrmlive.com",
+  "loginUrl": "/web/index.php/auth/login",
+  "dashboardUrl": "/web/index.php/dashboard/index",
+  "pimUrl": "/web/index.php/pim/viewEmployeeList",
+  "addEmployeeUrl": "/web/index.php/pim/addEmployee",
+
+  "searchTerms": {
+    "validEmployee": "John",
+    "invalidEmployee": "ZZZ_NotExist_XYZ",
+    "partialName": "Jo"
+  },
+
+  "employmentStatuses": [
+    "Full-Time Permanent",
+    "Full-Time Contract",
+    "Part-Time Permanent",
+    "Part-Time Contract",
+    "Freelance"
+  ],
+
+  "jobTitles": [
+    "Software Engineer",
+    "QA Engineer",
+    "HR Manager",
+    "Chief Financial Officer",
+    "CEO"
+  ],
+
+  "nationalities": [
+    "American",
+    "British",
+    "Indian",
+    "Australian",
+    "Canadian"
+  ],
+
+  "maritalStatuses": [
+    "Single",
+    "Married",
+    "Divorced",
+    "Other"
+  ],
+
+  "dateFormats": {
+    "input": "MM/DD/YYYY",
+    "display": "YYYY-MM-DD"
+  },
+
+  "sampleDates": {
+    "dob": "01/15/1990",
+    "joiningDate": "06/01/2020",
+    "contractEnd": "12/31/2025"
+  },
+
+  "expectedMessages": {
+    "loginError": "Invalid credentials",
+    "saveSuccess": "Successfully Saved",
+    "deleteSuccess": "Successfully Deleted",
+    "updateSuccess": "Successfully Updated",
+    "required": "Required"
+  },
+
+  "interHerokuApp": {
+    "baseUrl": "https://the-internet.herokuapp.com",
+    "alertUrl": "/javascript_alerts",
+    "dragDropUrl": "/drag_and_drop",
+    "framesUrl": "/frames",
+    "newWindowUrl": "/windows",
+    "dropdownUrl": "/dropdown",
+    "checkboxUrl": "/checkboxes",
+    "hoverUrl": "/hovers",
+    "keyPressUrl": "/key_presses",
+    "scrollUrl": "/infinite_scroll",
+    "dynamicLoadUrl": "/dynamic_loading/1"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+cypress/screenshots/
+cypress/videos/
+cypress/reports/html/
+cypress/reports/json/
+cypress/reports/combined.json
+.env
+*.log

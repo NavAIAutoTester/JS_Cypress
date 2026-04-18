@@ -1,0 +1,47 @@
+{
+  "name": "cypress_javascript",
+  "version": "1.0.0",
+  "description": "Complete Cypress Automation Framework with JavaScript, Page Object Model, Mochawesome reporting, and MSSQL integration",
+  "author": "navaneeth",
+  "license": "MIT",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:chrome": "cypress run --browser chrome",
+    "cy:run:firefox": "cypress run --browser firefox",
+    "cy:run:edge": "cypress run --browser edge",
+    "cy:run:headed": "cypress run --headed --browser chrome",
+    "cy:run:headless": "cypress run --headless --browser chrome",
+    "cy:run:login": "cypress run --spec 'cypress/e2e/login/**'",
+    "cy:run:dashboard": "cypress run --spec 'cypress/e2e/dashboard/**'",
+    "cy:run:employee": "cypress run --spec 'cypress/e2e/employees/**'",
+    "cy:run:actions": "cypress run --spec 'cypress/e2e/actions/**'",
+    "cy:run:advanced": "cypress run --spec 'cypress/e2e/advanced/**'",
+    "cy:run:cypress-features": "cypress run --spec 'cypress/e2e/cypress-features/**'",
+    "cy:run:core-api": "cypress run --spec 'cypress/e2e/cypress-features/cypress-core-api.spec.js'",
+    "cy:run:api-testing": "cypress run --spec 'cypress/e2e/cypress-features/api-testing.spec.js'",
+    "cy:run:utilities": "cypress run --spec 'cypress/e2e/cypress-features/cypress-utilities.spec.js'",
+    "cy:run:smoke": "cypress run --env grepTags=@smoke",
+    "cy:run:regression": "cypress run --env grepTags=@regression",
+    "cy:run:sanity": "cypress run --env grepTags=@sanity",
+    "cy:run:cypress-api-tag": "cypress run --env grepTags=@cypress-api",
+    "cy:run:api-tag": "cypress run --env grepTags=@api",
+    "cy:run:utilities-tag": "cypress run --env grepTags=@utilities",
+    "report:merge": "mochawesome-merge cypress/reports/json/*.json > cypress/reports/combined.json",
+    "report:generate": "marge cypress/reports/combined.json -f report -o cypress/reports/html",
+    "report:full": "npm run cy:run && npm run report:merge && npm run report:generate",
+    "generate:excel": "node scripts/generateExcel.js"
+  },
+  "dependencies": {
+    "mssql": "^11.0.1"
+  },
+  "devDependencies": {
+    "cypress": "^13.17.0",
+    "@cypress/grep": "^4.1.0",
+    "cypress-mochawesome-reporter": "^3.8.2",
+    "mochawesome": "^7.1.3",
+    "mochawesome-merge": "^4.3.0",
+    "mochawesome-report-generator": "^6.2.0",
+    "exceljs": "^4.4.0"
+  }
+}

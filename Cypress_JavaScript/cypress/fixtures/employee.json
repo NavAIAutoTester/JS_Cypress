@@ -1,0 +1,37 @@
+{
+  "newEmployee": {
+    "firstName": "Cypress",
+    "middleName": "Automation",
+    "lastName": "TestUser",
+    "employeeId": "CY001",
+    "dob": "01/15/1990",
+    "gender": "Male",
+    "maritalStatus": "Single",
+    "nationality": "American",
+    "email": "cypress.test@example.com",
+    "phone": "555-0100"
+  },
+  "updateEmployee": {
+    "firstName": "Updated",
+    "middleName": "Auto",
+    "lastName": "Employee",
+    "dob": "03/22/1985"
+  },
+  "bulkEmployees": [
+    {
+      "firstName": "Alice",
+      "lastName": "Johnson",
+      "employeeId": "EMP001"
+    },
+    {
+      "firstName": "Bob",
+      "lastName": "Smith",
+      "employeeId": "EMP002"
+    },
+    {
+      "firstName": "Carol",
+      "lastName": "Williams",
+      "employeeId": "EMP003"
+    }
+  ]
+}

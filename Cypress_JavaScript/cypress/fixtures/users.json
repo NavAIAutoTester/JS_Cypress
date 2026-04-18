@@ -1,0 +1,32 @@
+{
+  "validUser": {
+    "username": "Admin",
+    "password": "admin123",
+    "role": "Admin"
+  },
+  "invalidUser": {
+    "username": "invalidUser",
+    "password": "wrongPassword",
+    "role": "None"
+  },
+  "emptyUser": {
+    "username": "",
+    "password": "",
+    "role": "None"
+  },
+  "onlyUsername": {
+    "username": "Admin",
+    "password": "",
+    "role": "None"
+  },
+  "onlyPassword": {
+    "username": "",
+    "password": "admin123",
+    "role": "None"
+  },
+  "sqlInjectionUser": {
+    "username": "' OR '1'='1",
+    "password": "' OR '1'='1",
+    "role": "None"
+  }
+}

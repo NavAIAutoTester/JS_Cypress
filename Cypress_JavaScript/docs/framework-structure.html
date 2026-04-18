@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cypress Automation Framework - Structure & Guide</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --accent: #04a57e;
+      --accent2: #e87722;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --code-bg: #1e1e2e;
+      --code-text: #cdd6f4;
+      --border: #d8e2ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #2a5298 100%);
+      color: white; padding: 40px 60px; position: relative; overflow: hidden;
+    }
+    header::before {
+      content: ''; position: absolute; top: -50%; right: -10%; width: 400px; height: 400px;
+      border-radius: 50%; background: rgba(255,255,255,0.05); pointer-events: none;
+    }
+    header h1 { font-size: 2.4rem; font-weight: 700; margin-bottom: 10px; }
+    header p { font-size: 1.1rem; opacity: 0.85; max-width: 700px; }
+    .header-meta { margin-top: 18px; display: flex; gap: 24px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px; padding: 4px 16px; font-size: 0.85rem; font-weight: 600;
+    }
+
+    /* Nav */
+    nav {
+      background: var(--primary); padding: 0 60px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    nav ul { list-style: none; display: flex; gap: 2px; overflow-x: auto; }
+    nav a {
+      color: rgba(255,255,255,0.75); text-decoration: none; padding: 14px 18px;
+      display: block; font-size: 0.88rem; font-weight: 500; white-space: nowrap;
+      transition: all 0.2s; border-bottom: 3px solid transparent;
+    }
+    nav a:hover { color: white; border-bottom-color: var(--accent); }
+
+    /* Main layout */
+    main { max-width: 1200px; margin: 0 auto; padding: 40px 30px; }
+
+    /* Sections */
+    section { margin-bottom: 48px; }
+    h2 {
+      font-size: 1.7rem; color: var(--primary); margin-bottom: 20px;
+      padding-bottom: 10px; border-bottom: 3px solid var(--accent);
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .icon { font-size: 1.4rem; }
+    h3 { font-size: 1.2rem; color: var(--primary); margin: 24px 0 12px; }
+
+    /* Cards */
+    .card {
+      background: var(--card); border-radius: 12px; padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+
+    /* File tree */
+    .file-tree {
+      background: var(--code-bg); color: var(--code-text); border-radius: 10px;
+      padding: 24px 28px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.88rem;
+      line-height: 1.9; overflow-x: auto;
+    }
+    .file-tree .dir { color: #89b4fa; font-weight: 600; }
+    .file-tree .file { color: #a6e3a1; }
+    .file-tree .comment { color: #6c7086; font-style: italic; }
+    .file-tree .config { color: #f9e2af; }
+    .file-tree .spec { color: #fab387; }
+    .file-tree .json { color: #94e2d5; }
+
+    /* Code blocks */
+    pre {
+      background: var(--code-bg); color: var(--code-text); border-radius: 10px;
+      padding: 20px 24px; overflow-x: auto; font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.85rem; line-height: 1.7; margin: 14px 0;
+    }
+    code { background: #e8f0fe; color: #1a237e; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+
+    /* Comparison table */
+    .compare-table { width: 100%; border-collapse: collapse; border-radius: 10px; overflow: hidden; }
+    .compare-table th {
+      background: var(--primary); color: white; padding: 14px 18px; text-align: left; font-size: 0.92rem;
+    }
+    .compare-table td { padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .compare-table tr:nth-child(even) td { background: #f8fafc; }
+    .compare-table tr:hover td { background: #eef4ff; }
+    .compare-table .check { color: var(--accent); font-weight: 700; font-size: 1.1rem; }
+    .compare-table .cross { color: #e74c3c; font-weight: 700; font-size: 1.1rem; }
+    .compare-table .partial { color: var(--accent2); font-weight: 700; }
+
+    /* Steps */
+    .steps { counter-reset: steps; }
+    .step {
+      counter-increment: steps; display: flex; gap: 18px; margin-bottom: 20px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: var(--accent); color: white; border-radius: 50%;
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.95rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .step-content h4 { font-size: 1rem; margin-bottom: 6px; color: var(--primary); }
+    .step-content p { font-size: 0.9rem; color: #555; }
+
+    /* Tag badges */
+    .tag { display: inline-block; border-radius: 12px; padding: 3px 12px; font-size: 0.8rem; font-weight: 600; margin: 2px; }
+    .tag-smoke { background: #e8f5e9; color: #2e7d32; }
+    .tag-regression { background: #e3f2fd; color: #1565c0; }
+    .tag-sanity { background: #fff3e0; color: #e65100; }
+    .tag-security { background: #fce4ec; color: #b71c1c; }
+    .tag-db { background: #f3e5f5; color: #6a1b9a; }
+
+    /* Info boxes */
+    .info-box {
+      border-left: 4px solid var(--accent); background: #e8fdf8;
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0;
+    }
+    .warn-box {
+      border-left: 4px solid var(--accent2); background: #fff8e8;
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0;
+    }
+    .warn-box strong, .info-box strong { color: var(--primary); }
+
+    /* Feature grid */
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .feature-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-item:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+    .feature-item .fi-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .feature-item h4 { font-size: 0.95rem; color: var(--primary); margin-bottom: 6px; }
+    .feature-item p { font-size: 0.82rem; color: #666; }
+
+    footer {
+      background: var(--primary); color: rgba(255,255,255,0.7); text-align: center;
+      padding: 24px; font-size: 0.85rem; margin-top: 60px;
+    }
+    footer strong { color: white; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <h1>🌲 Cypress JavaScript Automation Framework</h1>
+  <p>A production-ready Page Object Model framework for OrangeHRM with Mochawesome reporting, MSSQL integration, and cross-browser support.</p>
+  <div class="header-meta">
+    <span class="badge">Author: navaneeth</span>
+    <span class="badge">Version: 1.0.0</span>
+    <span class="badge">License: MIT</span>
+    <span class="badge">Cypress 13.x</span>
+    <span class="badge">AUT: OrangeHRM</span>
+  </div>
+</header>
+
+<!-- ── Navigation ── -->
+<nav>
+  <ul>
+    <li><a href="#structure">Folder Structure</a></li>
+    <li><a href="#architecture">POM Architecture</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#config">Configuration</a></li>
+    <li><a href="#commands">Custom Commands</a></li>
+    <li><a href="#execution">Execution</a></li>
+    <li><a href="#reporting">Reporting</a></li>
+    <li><a href="#comparison">Selenium vs Cypress vs Playwright</a></li>
+    <li><a href="#database">MSSQL Integration</a></li>
+    <li><a href="#setup">Setup Guide</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ── Folder Structure ── -->
+<section id="structure">
+  <h2><span class="icon">📁</span> Project Folder Structure</h2>
+  <div class="file-tree">
+<span class="dir">Cypress_JavaScript/</span>                       <span class="comment">← Project root</span>
+├── <span class="config">cypress.config.js</span>                      <span class="comment">← Cypress configuration, tasks, plugins</span>
+├── <span class="config">package.json</span>                           <span class="comment">← npm scripts, dependencies</span>
+├── <span class="file">.gitignore</span>
+│
+├── <span class="dir">cypress/</span>
+│   ├── <span class="dir">e2e/</span>                               <span class="comment">← Test spec files</span>
+│   │   ├── <span class="dir">login/</span>
+│   │   │   └── <span class="spec">login.spec.js</span>             <span class="comment">← 28 login test scenarios</span>
+│   │   ├── <span class="dir">dashboard/</span>
+│   │   │   └── <span class="spec">dashboard.spec.js</span>         <span class="comment">← 30 dashboard scenarios</span>
+│   │   ├── <span class="dir">employees/</span>
+│   │   │   └── <span class="spec">employee.spec.js</span>          <span class="comment">← 27 PIM/employee scenarios</span>
+│   │   ├── <span class="dir">actions/</span>
+│   │   │   └── <span class="spec">actions.spec.js</span>           <span class="comment">← 27 UI interaction scenarios</span>
+│   │   └── <span class="dir">advanced/</span>
+│   │       └── <span class="spec">advanced.spec.js</span>          <span class="comment">← 36 advanced feature scenarios</span>
+│   │
+│   ├── <span class="dir">pages/</span>                             <span class="comment">← Page Object Model classes</span>
+│   │   ├── <span class="file">BasePage.js</span>                   <span class="comment">← Base class with common methods</span>
+│   │   ├── <span class="file">LoginPage.js</span>                  <span class="comment">← Login page POM</span>
+│   │   ├── <span class="file">DashboardPage.js</span>              <span class="comment">← Dashboard page POM</span>
+│   │   └── <span class="file">EmployeePage.js</span>               <span class="comment">← Employee/PIM page POM</span>
+│   │
+│   ├── <span class="dir">locators/</span>                          <span class="comment">← Centralized UI element selectors</span>
+│   │   ├── <span class="file">LoginLocators.js</span>
+│   │   ├── <span class="file">DashboardLocators.js</span>
+│   │   └── <span class="file">EmployeeLocators.js</span>
+│   │
+│   ├── <span class="dir">support/</span>
+│   │   ├── <span class="file">e2e.js</span>                        <span class="comment">← Global hooks, imports (runs before every spec)</span>
+│   │   └── <span class="file">commands.js</span>                   <span class="comment">← Custom Cypress commands (cy.login, cy.selectDropdown...)</span>
+│   │
+│   ├── <span class="dir">fixtures/</span>                          <span class="comment">← Static test data (JSON)</span>
+│   │   ├── <span class="json">users.json</span>                    <span class="comment">← Valid/invalid login credentials</span>
+│   │   ├── <span class="json">testData.json</span>                 <span class="comment">← URLs, test data, expected messages</span>
+│   │   └── <span class="json">employee.json</span>                 <span class="comment">← Employee form data</span>
+│   │
+│   ├── <span class="dir">utils/</span>                             <span class="comment">← Utility/helper modules</span>
+│   │   ├── <span class="file">dbUtils.js</span>                    <span class="comment">← MSSQL database utility functions</span>
+│   │   ├── <span class="file">dateUtils.js</span>                  <span class="comment">← Date formatting helpers</span>
+│   │   └── <span class="file">helpers.js</span>                    <span class="comment">← Random data generators, misc helpers</span>
+│   │
+│   ├── <span class="dir">screenshots/</span>                       <span class="comment">← Auto-saved screenshots on failure</span>
+│   ├── <span class="dir">videos/</span>                            <span class="comment">← Auto-recorded test run videos</span>
+│   └── <span class="dir">reports/</span>
+│       ├── <span class="dir">json/</span>                          <span class="comment">← Mochawesome individual JSON reports</span>
+│       └── <span class="dir">html/</span>                          <span class="comment">← Merged HTML report</span>
+│
+├── <span class="dir">scripts/</span>
+│   └── <span class="file">generateExcel.js</span>               <span class="comment">← Generates TestScenarios.xlsx via ExcelJS</span>
+│
+└── <span class="dir">docs/</span>
+    ├── <span class="file">framework-structure.html</span>          <span class="comment">← This file</span>
+    ├── <span class="file">test-scenarios.md</span>                 <span class="comment">← Markdown scenario documentation</span>
+    └── <span class="file">TestScenarios.xlsx</span>               <span class="comment">← Auto-generated Excel report (run: npm run generate:excel)</span>
+  </div>
+</section>
+
+<!-- ── POM Architecture ── -->
+<section id="architecture">
+  <h2><span class="icon">🏗️</span> Page Object Model Architecture</h2>
+  <div class="card">
+    <p>The framework uses a <strong>3-layer Page Object Model</strong> separating concerns cleanly:</p>
+    <br/>
+    <div class="card-grid">
+      <div class="card">
+        <h3>Layer 1: Locators</h3>
+        <p>All CSS/XPath selectors are stored in <code>cypress/locators/*.js</code> files. This is the only place that needs updating if the application UI changes.</p>
+        <pre>// LoginLocators.js
+const LoginLocators = {
+  usernameInput: '[name="username"]',
+  passwordInput: '[name="password"]',
+  loginButton:   '[type="submit"]',
+  errorAlert:    '.oxd-alert-content-text',
+};</pre>
+      </div>
+      <div class="card">
+        <h3>Layer 2: Page Objects</h3>
+        <p>Page classes in <code>cypress/pages/*.js</code> extend <code>BasePage</code> and use locators to provide business-level actions and assertions.</p>
+        <pre>// LoginPage.js
+class LoginPage extends BasePage {
+  login(user, pass) {
+    this.navigate();
+    this.enterUsername(user);
+    this.enterPassword(pass);
+    this.clickLoginButton();
+    return this;
+  }
+}</pre>
+      </div>
+      <div class="card">
+        <h3>Layer 3: Test Specs</h3>
+        <p>Spec files in <code>cypress/e2e/**/*.spec.js</code> import Page Objects and write readable, business-focused tests.</p>
+        <pre>// login.spec.js
+import LoginPage from '../../pages/LoginPage';
+const loginPage = new LoginPage();
+
+it('should login', () => {
+  loginPage.login('Admin', 'admin123');
+  loginPage.assertLoginSuccessful();
+});</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section id="features">
+  <h2><span class="icon">⚡</span> Framework Features</h2>
+  <div class="feature-grid">
+    <div class="feature-item">
+      <div class="fi-icon">🏷️</div>
+      <h4>Test Tagging</h4>
+      <p>Run subsets of tests using <code>@cypress/grep</code>: <code>@smoke</code>, <code>@regression</code>, <code>@sanity</code>, <code>@db</code></p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">📊</div>
+      <h4>Mochawesome Reports</h4>
+      <p>Rich HTML reports with embedded screenshots, charts, and test details via <code>cypress-mochawesome-reporter</code></p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🌐</div>
+      <h4>Cross-Browser</h4>
+      <p>Run tests on Chrome, Firefox, Edge, and Electron with browser-specific launch options</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🗄️</div>
+      <h4>MSSQL Integration</h4>
+      <p>Execute SQL queries via <code>cy.task('queryDB')</code> to validate backend data against UI</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">📸</div>
+      <h4>Screenshots & Videos</h4>
+      <p>Automatic screenshots on failure + video recording of every test run</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🔄</div>
+      <h4>Session Caching</h4>
+      <p><code>cy.session()</code> with <code>cacheAcrossSpecs: true</code> reuses login state for faster test execution</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🔗</div>
+      <h4>API Intercept</h4>
+      <p>Stub, spy, and modify XHR/fetch requests using <code>cy.intercept()</code></p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🔁</div>
+      <h4>Auto Retry</h4>
+      <p>Configured retry on failure: 1 retry in run mode, 0 in open mode</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">⌨️</div>
+      <h4>Custom Commands</h4>
+      <p>20+ reusable custom commands in <code>commands.js</code>: login, logout, navigate, dropdown, scroll, DB, screenshot...</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">📋</div>
+      <h4>Fixture-Driven</h4>
+      <p>Test data managed in JSON fixtures for easy maintenance and environment-specific data</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🧪</div>
+      <h4>BDD + TDD Assertions</h4>
+      <p>Chai <code>expect</code> / <code>should</code> (BDD) and <code>assert</code> (TDD) style assertions demonstrated</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">📁</div>
+      <h4>Excel Documentation</h4>
+      <p>Auto-generated styled Excel workbook with all 100+ test scenarios and summary sheet</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Configuration ── -->
+<section id="config">
+  <h2><span class="icon">⚙️</span> cypress.config.js Configuration</h2>
+  <div class="card">
+    <table class="compare-table">
+      <thead><tr><th>Setting</th><th>Value</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>baseUrl</code></td><td>OrangeHRM URL</td><td>Default URL for cy.visit()</td></tr>
+        <tr><td><code>defaultCommandTimeout</code></td><td>10000ms</td><td>Implicit wait (element retry)</td></tr>
+        <tr><td><code>pageLoadTimeout</code></td><td>30000ms</td><td>Wait for page to load</td></tr>
+        <tr><td><code>video</code></td><td>true</td><td>Record test run videos</td></tr>
+        <tr><td><code>screenshotOnRunFailure</code></td><td>true</td><td>Auto screenshot on fail</td></tr>
+        <tr><td><code>retries.runMode</code></td><td>1</td><td>Retry failed tests once</td></tr>
+        <tr><td><code>reporter</code></td><td>mochawesome</td><td>HTML reporting</td></tr>
+        <tr><td><code>viewportWidth</code></td><td>1280</td><td>Browser window width</td></tr>
+        <tr><td><code>viewportHeight</code></td><td>720</td><td>Browser window height</td></tr>
+        <tr><td><code>trashAssetsBeforeRuns</code></td><td>true</td><td>Clean screenshots/videos each run</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Tasks (Node.js Communication)</h3>
+  <div class="card">
+    <p>Tasks run in the Node.js process (not in the browser), allowing DB connections and file system access:</p>
+    <table class="compare-table">
+      <thead><tr><th>Task Name</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td><code>queryDB</code></td><td><code>cy.task('queryDB', { query: 'SELECT...' })</code></td></tr>
+        <tr><td><code>getUserFromDB</code></td><td><code>cy.task('getUserFromDB', { username: 'Admin' })</code></td></tr>
+        <tr><td><code>getEmployeeCount</code></td><td><code>cy.task('getEmployeeCount')</code></td></tr>
+        <tr><td><code>log</code></td><td><code>cy.task('log', 'message to terminal')</code></td></tr>
+        <tr><td><code>readFileMaybe</code></td><td><code>cy.task('readFileMaybe', '/path/to/file')</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Custom Commands ── -->
+<section id="commands">
+  <h2><span class="icon">🛠️</span> Custom Commands Reference</h2>
+  <div class="card">
+    <table class="compare-table">
+      <thead><tr><th>Command</th><th>Usage</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>cy.login()</code></td><td><code>cy.login('Admin', 'admin123')</code></td><td>Login via UI</td></tr>
+        <tr><td><code>cy.loginBySession()</code></td><td><code>cy.loginBySession()</code></td><td>Login with session cache</td></tr>
+        <tr><td><code>cy.logout()</code></td><td><code>cy.logout()</code></td><td>Logout via dropdown</td></tr>
+        <tr><td><code>cy.navigateTo()</code></td><td><code>cy.navigateTo('PIM')</code></td><td>Click side menu item</td></tr>
+        <tr><td><code>cy.selectDropdown()</code></td><td><code>cy.selectDropdown('.wrapper', 'Option')</code></td><td>OrangeHRM custom dropdown</td></tr>
+        <tr><td><code>cy.typeAndSelect()</code></td><td><code>cy.typeAndSelect('.input', 'Jo', 'John')</code></td><td>Autocomplete input</td></tr>
+        <tr><td><code>cy.setDatePicker()</code></td><td><code>cy.setDatePicker('.date', '01/15/1990')</code></td><td>Set date picker value</td></tr>
+        <tr><td><code>cy.assertToast()</code></td><td><code>cy.assertToast('Successfully Saved')</code></td><td>Assert toast message</td></tr>
+        <tr><td><code>cy.waitForLoader()</code></td><td><code>cy.waitForLoader()</code></td><td>Wait for spinner to disappear</td></tr>
+        <tr><td><code>cy.waitForVisible()</code></td><td><code>cy.waitForVisible('.elem', 15000)</code></td><td>Explicit wait</td></tr>
+        <tr><td><code>cy.takeScreenshot()</code></td><td><code>cy.takeScreenshot('name')</code></td><td>Full-page screenshot</td></tr>
+        <tr><td><code>cy.scrollToBottom()</code></td><td><code>cy.scrollToBottom()</code></td><td>Scroll to page bottom</td></tr>
+        <tr><td><code>cy.jsClick()</code></td><td><code>cy.jsClick('.btn')</code></td><td>JavaScript click</td></tr>
+        <tr><td><code>cy.highlight()</code></td><td><code>cy.highlight('.elem')</code></td><td>Debug: red border on element</td></tr>
+        <tr><td><code>cy.queryDB()</code></td><td><code>cy.queryDB('SELECT * FROM...')</code></td><td>Execute SQL query</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Execution ── -->
+<section id="execution">
+  <h2><span class="icon">▶️</span> Test Execution</h2>
+
+  <h3>NPM Scripts</h3>
+  <div class="card">
+    <pre>
+# Open Cypress Test Runner (GUI)
+npm run cy:open
+
+# Run all tests (headless Chrome)
+npm run cy:run
+
+# Cross-browser execution
+npm run cy:run:chrome          # Chrome
+npm run cy:run:firefox         # Firefox
+npm run cy:run:edge            # Edge
+
+# Headed vs headless
+npm run cy:run:headed          # Visible browser window
+npm run cy:run:headless        # No browser window (CI)
+
+# Run specific test modules
+npm run cy:run:login           # Login tests only
+npm run cy:run:dashboard       # Dashboard tests only
+npm run cy:run:employee        # PIM/Employee tests only
+npm run cy:run:actions         # UI action tests only
+npm run cy:run:advanced        # Advanced feature tests only
+
+# Run by tag
+npm run cy:run:smoke           # @smoke tagged tests
+npm run cy:run:regression      # @regression tagged tests
+npm run cy:run:sanity          # @sanity tagged tests
+
+# Generate reports
+npm run report:full            # Run tests + merge + generate HTML report
+
+# Generate Excel documentation
+npm run generate:excel
+    </pre>
+  </div>
+
+  <h3>Direct CLI (npx cypress run)</h3>
+  <div class="card">
+    <pre>
+# Run specific spec file
+npx cypress run --spec "cypress/e2e/login/login.spec.js"
+
+# Run multiple specs
+npx cypress run --spec "cypress/e2e/login/**,cypress/e2e/dashboard/**"
+
+# Run with specific browser and viewport
+npx cypress run --browser chrome --headless
+
+# Run in Firefox
+npx cypress run --browser firefox --spec "cypress/e2e/**/*.spec.js"
+
+# Run tagged tests
+npx cypress run --env grepTags=@smoke
+npx cypress run --env grepTags="@smoke @sanity"
+
+# Run with environment variable override
+npx cypress run --env username=Admin,password=admin123
+
+# Run with custom config
+npx cypress run --config viewportWidth=1920,viewportHeight=1080
+    </pre>
+  </div>
+
+  <h3>Test Tags</h3>
+  <div class="card">
+    <span class="tag tag-smoke">@smoke</span> Critical happy path &nbsp;
+    <span class="tag tag-regression">@regression</span> Full suite &nbsp;
+    <span class="tag tag-sanity">@sanity</span> Quick checks &nbsp;
+    <span class="tag tag-security">@security</span> Security tests &nbsp;
+    <span class="tag tag-db">@db</span> DB integration &nbsp;
+    <span class="tag" style="background:#e3f2fd;color:#0d47a1">@login</span> Login module &nbsp;
+    <span class="tag" style="background:#e8f5e9;color:#1b5e20">@employee</span> PIM module &nbsp;
+    <span class="tag" style="background:#fce4ec;color:#880e4f">@actions</span> UI actions &nbsp;
+    <span class="tag" style="background:#f3e5f5;color:#4a148c">@advanced</span> Advanced features
+  </div>
+</section>
+
+<!-- ── Reporting ── -->
+<section id="reporting">
+  <h2><span class="icon">📊</span> Mochawesome Reporting</h2>
+  <div class="card">
+    <p>Reports are generated using <strong>cypress-mochawesome-reporter</strong>. The full pipeline:</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Run Tests</h4>
+          <p><code>npm run cy:run</code> — Each spec generates a JSON report in <code>cypress/reports/json/</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Merge JSON Reports</h4>
+          <p><code>npm run report:merge</code> — Merges all JSON files into <code>cypress/reports/combined.json</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Generate HTML Report</h4>
+          <p><code>npm run report:generate</code> — Creates a rich HTML report in <code>cypress/reports/html/report.html</code></p>
+        </div>
+      </div>
+    </div>
+    <div class="info-box">
+      <strong>Quick tip:</strong> Run all 3 steps at once: <code>npm run report:full</code>
+    </div>
+
+    <h3>Report Configuration (cypress.config.js)</h3>
+    <pre>
+reporterOptions: {
+  charts: true,                    // Show pie charts
+  reportPageTitle: 'OrangeHRM Report',
+  embeddedScreenshots: true,       // Embed screenshots in HTML
+  inlineAssets: true,              // Single self-contained HTML file
+  saveAllAttempts: false,          // Only save last attempt
+  reportDir: 'cypress/reports/html',
+  json: true,                      // Also generate JSON
+  jsonDir: 'cypress/reports/json',
+}
+    </pre>
+  </div>
+</section>
+
+<!-- ── Comparison Table ── -->
+<section id="comparison">
+  <h2><span class="icon">⚖️</span> Selenium vs Cypress vs Playwright</h2>
+  <div class="card">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Selenium WebDriver</th>
+          <th>Cypress</th>
+          <th>Playwright</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Language Support</strong></td><td>Java, Python, C#, JS, Ruby</td><td>JavaScript / TypeScript only</td><td>JS/TS, Python, Java, C#</td></tr>
+        <tr><td><strong>Architecture</strong></td><td>Client-server (WebDriver protocol)</td><td>Runs in browser (same event loop)</td><td>CDP/WebSocket (out-of-browser)</td></tr>
+        <tr><td><strong>Speed</strong></td><td class="partial">Slow (network round-trips)</td><td class="check">Fast (in-browser)</td><td class="check">Very Fast</td></tr>
+        <tr><td><strong>Cross-Browser</strong></td><td class="check">All browsers + mobile</td><td class="partial">Chrome, Firefox, Edge, Electron</td><td class="check">All major browsers + mobile</td></tr>
+        <tr><td><strong>Auto-Wait</strong></td><td class="cross">Manual waits required</td><td class="check">Built-in auto-retry</td><td class="check">Built-in auto-wait</td></tr>
+        <tr><td><strong>Network Intercept</strong></td><td class="cross">Requires BrowserMob/mitmproxy</td><td class="check">Native cy.intercept()</td><td class="check">Native route()</td></tr>
+        <tr><td><strong>Time-Travel Debugging</strong></td><td class="cross">Not available</td><td class="check">DOM snapshots per command</td><td class="partial">Trace viewer</td></tr>
+        <tr><td><strong>iFrames</strong></td><td class="check">switchTo().frame()</td><td class="partial">Manual iframe handling</td><td class="check">frameLocator()</td></tr>
+        <tr><td><strong>Multi-Tab</strong></td><td class="check">Native support</td><td class="partial">Stub or cy.origin()</td><td class="check">Native multi-page</td></tr>
+        <tr><td><strong>Shadow DOM</strong></td><td class="partial">JS executor</td><td class="check">includeShadowDom option</td><td class="check">Native piercing</td></tr>
+        <tr><td><strong>Parallel Execution</strong></td><td class="check">Selenium Grid</td><td class="partial">Cypress Cloud (paid)</td><td class="check">Built-in sharding</td></tr>
+        <tr><td><strong>Test Runner GUI</strong></td><td class="cross">No built-in</td><td class="check">Excellent Test Runner</td><td class="partial">VS Code extension</td></tr>
+        <tr><td><strong>Screenshot on Fail</strong></td><td class="partial">Manual setup</td><td class="check">Automatic</td><td class="check">Automatic</td></tr>
+        <tr><td><strong>Video Recording</strong></td><td class="cross">Requires plugins</td><td class="check">Built-in</td><td class="check">Built-in</td></tr>
+        <tr><td><strong>API Testing</strong></td><td class="cross">Not native</td><td class="partial">cy.request()</td><td class="partial">APIRequestContext</td></tr>
+        <tr><td><strong>DB Integration</strong></td><td class="check">Direct JDBC/DB drivers</td><td class="check">Via cy.task() (Node.js)</td><td class="check">Via fixtures/API</td></tr>
+        <tr><td><strong>Learning Curve</strong></td><td class="partial">Medium-High</td><td class="check">Low-Medium</td><td class="partial">Medium</td></tr>
+        <tr><td><strong>Community</strong></td><td class="check">Huge (15+ years)</td><td class="check">Large & growing</td><td class="partial">Growing rapidly</td></tr>
+        <tr><td><strong>License</strong></td><td class="check">Apache 2.0 (free)</td><td class="check">MIT (free) + Cloud (paid)</td><td class="check">Apache 2.0 (free)</td></tr>
+        <tr><td><strong>Best For</strong></td><td>Multi-lang enterprise, legacy systems</td><td>JavaScript-first web apps, fast CI</td><td>Modern web, multi-browser, API+UI</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box" style="margin-top:16px">
+      <strong>When to choose Cypress:</strong> Your team uses JavaScript/TypeScript, you want a great DX with time-travel debugging, fast feedback loops, and excellent auto-waiting without writing brittle explicit waits.
+    </div>
+  </div>
+</section>
+
+<!-- ── MSSQL Integration ── -->
+<section id="database">
+  <h2><span class="icon">🗄️</span> MSSQL Integration</h2>
+  <div class="card">
+    <div class="info-box">
+      <strong>Architecture:</strong> Cypress tests run in the browser, so direct DB connections are not possible. The <code>cy.task()</code> mechanism bridges this by delegating SQL queries to Node.js tasks defined in <code>cypress.config.js</code>.
+    </div>
+
+    <h3>1. Configure DB Connection</h3>
+    <p>Update the <code>env</code> section in <code>cypress.config.js</code>:</p>
+    <pre>
+env: {
+  db_server:   'localhost',        // SQL Server hostname/IP
+  db_database: 'OrangeHRM_DB',    // Database name
+  db_user:     'sa',              // SQL login username
+  db_password: 'YourPassword@123',// SQL login password
+  db_port:     1433,              // Default MSSQL port
+}
+    </pre>
+
+    <h3>2. Available DB Tasks</h3>
+    <pre>
+// Execute any SQL query
+cy.task('queryDB', { query: 'SELECT * FROM hs_hr_users' })
+  .then((rows) => {
+    expect(rows.length).to.be.greaterThan(0);
+  });
+
+// Get user by username
+cy.task('getUserFromDB', { username: 'Admin' })
+  .then((user) => {
+    expect(user.user_name).to.equal('Admin');
+  });
+
+// Get total employee count
+cy.task('getEmployeeCount')
+  .then((count) => {
+    expect(count).to.be.greaterThan(0);
+  });
+    </pre>
+
+    <h3>3. Using dbUtils.js</h3>
+    <pre>
+import * as dbUtils from '../../utils/dbUtils';
+
+// In your test
+it('should validate employee in DB', () => {
+  // Add employee via UI
+  employeePage.navigateToAddEmployee();
+  employeePage.fillAddEmployeeForm({ firstName: 'Test', lastName: 'User' });
+  employeePage.clickSave();
+
+  // Verify employee exists in database
+  dbUtils.verifyEmployeeInDB('Test', 'User').then((rows) => {
+    expect(rows).to.have.length(1);
+    expect(rows[0].emp_firstname).to.equal('Test');
+  });
+});
+    </pre>
+
+    <h3>4. Common OrangeHRM Tables</h3>
+    <table class="compare-table">
+      <thead><tr><th>Table</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>hs_hr_users</code></td><td>System users (login credentials)</td></tr>
+        <tr><td><code>hs_hr_employee</code></td><td>Employee records</td></tr>
+        <tr><td><code>ohrm_user_role</code></td><td>User roles (Admin, ESS)</td></tr>
+        <tr><td><code>hs_hr_emp_basicsalary</code></td><td>Employee salary information</td></tr>
+        <tr><td><code>ohrm_leave</code></td><td>Leave records</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Setup Guide ── -->
+<section id="setup">
+  <h2><span class="icon">🚀</span> Setup & Getting Started</h2>
+  <div class="card">
+    <h3>Prerequisites</h3>
+    <ul style="margin-left:20px;line-height:2">
+      <li>Node.js v18+ (<a href="https://nodejs.org">nodejs.org</a>)</li>
+      <li>npm v9+</li>
+      <li>Chrome / Firefox / Edge browser installed</li>
+      <li>(Optional) MSSQL Server for database tests</li>
+    </ul>
+
+    <h3>Installation Steps</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Clone / open the project</h4>
+          <pre>cd "Cypress_JavaScript"</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Install dependencies</h4>
+          <pre>npm install</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Open Cypress Test Runner</h4>
+          <pre>npm run cy:open</pre>
+          <p>Select E2E Testing → Choose browser → Pick a spec to run</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Run all tests headlessly</h4>
+          <pre>npm run cy:run</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Generate HTML Report</h4>
+          <pre>npm run report:full</pre>
+          <p>Open <code>cypress/reports/html/report.html</code> in your browser</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h4>Generate Excel Documentation</h4>
+          <pre>npm run generate:excel</pre>
+          <p>Opens <code>docs/TestScenarios.xlsx</code> with all 100+ scenarios</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <strong>Note:</strong> The test application (<a href="https://opensource-demo.orangehrmlive.com">OrangeHRM demo</a>) is a shared public instance. Some tests that modify data (add/delete employees) may occasionally fail if the demo data is reset. This is expected behavior from the shared demo environment.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Generated by <strong>navaneeth</strong> | Cypress JavaScript Automation Framework v1.0.0 | April 2026</p>
+  <p style="margin-top:8px;font-size:0.8rem">AUT: OrangeHRM Demo | Framework: Cypress 13.x | Reporter: Mochawesome | DB: MSSQL via mssql npm package</p>
+</footer>
+
+</body>
+</html>
